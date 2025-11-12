@@ -1,79 +1,66 @@
+// En tu archivo RegisterPage.jsx
 import React, { useState } from 'react';
-import { registerWithEmail } from '../firebase';
-import { Link, useNavigate } from 'react-router-dom';
-import { GamepadIcon } from './Icons';
+import { useNavigate } from 'react-router-dom';
+
+// 1. Importa 'auth' (el servicio) desde tu config
+import { auth } from '../../src/firebase.js'; 
+// 2. Importa la FUNCIÓN de Firebase para crear usuarios
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setError('');
+    setError(null); // Limpiar errores previos
+
     try {
-      await registerWithEmail(email, password);
-      navigate('/login'); // 🔁 redirige al login después de registrarse
+      // 3. Llama a la función de Firebase
+      // Pasa el servicio 'auth' primero, luego email y contraseña
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      
+      // ¡Éxito! 
+      // El AuthContext se actualizará solo y GuestRoute te redirigirá.
+      // Pero podemos forzar la navegación por si acaso.
+      navigate('/dashboard'); 
 
     } catch (err) {
-      console.error('Error al registrar usuario:', err);
+      // 4. Manejar errores comunes de registro
+      console.error(err.code);
       if (err.code === 'auth/email-already-in-use') {
-        setError('Este correo ya está registrado.');
+        setError('Este email ya está registrado.');
       } else if (err.code === 'auth/weak-password') {
-        setError('La contraseña debe tener al menos 6 caracteres.');
-      } else if (err.code === 'auth/invalid-email') {
-        setError('Correo inválido.');
+        setError('La contraseña es muy débil. Debe tener al menos 6 caracteres.');
       } else {
-        setError('Error al registrar. Intenta de nuevo.');
+        setError('Error al crear la cuenta. Inténtalo de nuevo.');
       }
     }
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="auth-logo">
-            <GamepadIcon className="logo-icon" />
-          </div>
-          <h2>Create your account</h2>
-          <p>Register to start tracking your games</p>
-        </div>
-
-        <form className="auth-form" onSubmit={handleRegister}>
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          {error && <p className="error-text">{error}</p>}
-
-          <button type="submit" className="btn-dark">
-            Register
-          </button>
-        </form>
-
-        <div className="auth-footer">
-          <Link to="/login">Already have an account? Sign in</Link>
-        </div>
-      </div>
+    <div>
+      <h2>Crear Cuenta</h2>
+      <form onSubmit={handleRegister}>
+        <input 
+          type="email" 
+          placeholder="Email" 
+          value={email} 
+          onChange={(e) => setEmail(e.target.value)} 
+          required 
+        />
+        <input 
+          type="password" 
+          placeholder="Contraseña (mín. 6 caracteres)" 
+          value={password} 
+          onChange={(e) => setPassword(e.target.value)} 
+          required 
+        />
+        <button type="submit">Registrarse</button>
+      </form>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
     </div>
   );
 };

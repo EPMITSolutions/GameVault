@@ -1,17 +1,13 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { 
-  getAuth, 
-  GoogleAuthProvider, 
-  signInWithPopup, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword, 
-  signOut 
-} from "firebase/auth";
-// ❗️ IMPORTA FIRESTORE
-import { getFirestore } from "firebase/firestore";
+// En src/firebase.js
 
-// Your web app's Firebase configuration
+import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+// import { getStorage } from "firebase/storage"; // Descomenta esto si vas a subir imágenes
+
+// --- IMPORTANTE ---
+// Pega aquí la configuración de tu proyecto de Firebase
+// La encuentras en tu Consola de Firebase -> Configuración del proyecto
 const firebaseConfig = {
   apiKey: "AIzaSyCCdpS6CTZ0eioQVLVoYBjskStGXe9BJvI",
   authDomain: "gamevault-41876.firebaseapp.com",
@@ -22,29 +18,14 @@ const firebaseConfig = {
   measurementId: "G-ZQJVVMW0H8"
 };
 
-
-// Initialize Firebase
+// Inicializar Firebase
 const app = initializeApp(firebaseConfig);
 
-// --- Exportar Servicios ---
+// Exportar los servicios que necesitas
+// 'db' es la base de datos de Firestore
+// 'auth' es el servicio de Autenticación
+export const db = getFirestore(app);
 export const auth = getAuth(app);
-export const db = getFirestore(app); // ❗️ EXPORTA LA BASE DE DATOS
+// export const storage = getStorage(app); // Descomenta esto si lo necesitas
 
-// --- Métodos de Autenticación (Tus funciones actuales) ---
-const googleProvider = new GoogleAuthProvider();
-
-export const signInWithGoogle = () => {
-  return signInWithPopup(auth, googleProvider);
-};
-
-export const registerWithEmail = (email, password) => {
-  return createUserWithEmailAndPassword(auth, email, password);
-};
-
-export const loginWithEmail = (email, password) => {
-  return signInWithEmailAndPassword(auth, email, password);
-};
-
-export const logout = () => {
-  return signOut(auth);
-};
+export default app;

@@ -1,34 +1,24 @@
+// En: src/components/SearchBar.jsx
 import React from 'react';
-import styled from 'styled-components';
-
-const SearchContainer = styled.div`
-  flex-grow: 1; // Para que ocupe el espacio
-`;
-
-const SearchInput = styled.input`
-  width: 100%;
-  padding: 12px 16px;
-  font-size: 16px;
-  background-color: #2a2a3e;
-  border: 1px solid #3a3a50;
-  border-radius: 8px;
-  color: #ffffff;
-
-  &::placeholder {
-    color: #a9a9d1;
-  }
-`;
 
 const SearchBar = ({ value, onChange }) => {
   return (
-    <SearchContainer>
-      <SearchInput 
+    // 👇 Tu CSS espera .search-bar dentro de .search-section
+    <div className="search-bar"> 
+      
+      {/* <div className="search-icon">🔍</div>  (Opcional, si tu CSS lo usa) */}
+      
+      <input 
         type="text"
+        className="search-input" // Tu CSS le dará estilo
         placeholder="Busca un juego por añadir (Ej: 'Elden Ring')"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-    </SearchContainer>
+      
+      {/* Tu CSS tiene un botón 'Buscar' morado/rosa */}
+      <button className="search-button">Buscar</button>
+    </div>
   );
 };
 

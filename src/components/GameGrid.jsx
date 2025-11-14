@@ -1,33 +1,27 @@
+// En: src/components/GameGrid.jsx
 import React from 'react';
-import styled from 'styled-components';
-import GameCard from './GameCard'; // Lo crearemos ahora
+import GameCard from './GameCard';
 
-// --- Estilos ---
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-`;
-
-const EmptyMessage = styled.p`
-  color: #a9a9d1;
-  text-align: center;
-  font-size: 18px;
-`;
-
-// --- El Componente ---
-
+// 👇 1. ELIMINAR 'userId' de los props
 const GameGrid = ({ games }) => {
+  
   if (!games || games.length === 0) {
-    return <EmptyMessage>No se encontraron juegos. ¡Añade uno nuevo!</EmptyMessage>;
+    return (
+      <div className="game-grid">
+        <p className="empty-list-message">
+          No se encontraron juegos. ¡Añade uno nuevo!
+        </p>
+      </div>
+    );
   }
 
   return (
-    <Grid>
+    <div className="game-grid">
+      {/* 👇 2. Dejar de pasar 'userId' */}
       {games.map(game => (
         <GameCard key={game.id} game={game} />
       ))}
-    </Grid>
+    </div>
   );
 };
 

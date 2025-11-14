@@ -1,35 +1,53 @@
-// Asegúrate de que las rutas de importación sean correctas
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx'; // <-- 1. IMPORTAR
-import { useAuth } from './context/AuthContext.jsx';     // <-- 1. IMPORTAR
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
-import LoginPage from './components/LoginPage.jsx';
-import RegisterPage from './components/RegisterPage.jsx';
-import Dashboard from './components/Dashboard.jsx';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
+// Importa el AuthProvider
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+// Importa tus componentes y páginas
+import Sidebar from './components/Sidebar';
+import ProtectedRoute from './components/ProtectedRoute'; // <-- El guardia
+import LoginPage from './components/LoginPage';
+import RegisterPage from './components/RegisterPage';
+import Dashboard from './components/Dashboard';
+
+// Importa tu CSS
 import './index.css';
 
+
+// --- COMPONENTES DE LAYOUT Y RUTAS ---
+
 /**
- * Componente para rutas que SÓLO deben ver los usuarios NO logueados
- * (como Login y Register). Si el usuario ya está logueado,
- * lo redirige al Dashboard.
+ * Ruta de invitado:
+ * Si el usuario YA está logueado, lo redirige al /dashboard.
  */
 function GuestRoute({ children }) {
   const { currentUser } = useAuth();
-  
-  // Si hay un usuario, redirige al dashboard. Si no, muestra el componente (Login/Register)
   return currentUser ? <Navigate to="/dashboard" replace /> : children;
 }
 
+/**
+ * Layout principal (con Sidebar)
+ */
+function AppLayout() {
+  return (
+    <div className="collection-dashboard">
+      <Sidebar />
+      <main className="main-content">
+        <Outlet /> {/* Aquí se renderizará el Dashboard */}
+      </main>
+    </div>
+  );
+}
+
+// --- RENDERIZADO DE LA APP ---
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {/* 2. ENVOLVER TODA LA APP CON EL PROVIDER */}
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* --- Rutas solo para invitados (no logueados) --- */}
+          {/* --- Rutas de Invitado (Sin Sidebar) --- */}
           <Route
             path="/login"
             element={
@@ -47,22 +65,24 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             }
           />
 
-          {/* --- Rutas Protegidas (solo para logueados) --- */}
+          {/* --- Rutas Protegidas (Con Sidebar) --- */}
+          {/* 👇 ESTA ES LA RUTA RAÍZ 👇 */}
           <Route
-            path="/dashboard"
+            path="/"
             element={
+              // Esta ruta está protegida. Si no estás logueado,
+              // ProtectedRoute te enviará a /login
               <ProtectedRoute>
-                <Dashboard />
+                <AppLayout />
               </ProtectedRoute>
             }
-          />
-
-          {/* --- Ruta Raíz --- */}
-          {/* 3. Redirige la ruta raíz (/) a /dashboard */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
-          {/* Puedes añadir una ruta 404 aquí si quieres */}
-          {/* <Route path="*" element={<NotFoundPage />} /> */}
+          >
+            {/* Si estás logueado y vas a "/", te redirige a "/dashboard" */}
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            {/* ...otras rutas protegidas... */}
+          </Route>
+          
         </Routes>
       </BrowserRouter>
     </AuthProvider>

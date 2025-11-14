@@ -1,11 +1,7 @@
-// En tu archivo RegisterPage.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
-// 1. Importa 'auth' (el servicio) desde tu config
-import { auth } from '../../src/firebase.js'; 
-// 2. Importa la FUNCIÓN de Firebase para crear usuarios
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { useNavigate, Link } from 'react-router-dom';
+import { auth } from '../firebase.js'; // <-- Ruta corregida (asumiendo que está en /src)
+import { createUserWithEmailAndPassword } from 'firebase/auth'; // <-- Función correcta
 
 const RegisterPage = () => {
   const [email, setEmail] = useState('');
@@ -15,52 +11,54 @@ const RegisterPage = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setError(null); // Limpiar errores previos
-
+    setError(null);
     try {
-      // 3. Llama a la función de Firebase
-      // Pasa el servicio 'auth' primero, luego email y contraseña
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      
-      // ¡Éxito! 
-      // El AuthContext se actualizará solo y GuestRoute te redirigirá.
-      // Pero podemos forzar la navegación por si acaso.
+      // Usa la función de Firebase correcta
+      await createUserWithEmailAndPassword(auth, email, password);
+      // El 'AuthProvider' se dará cuenta y te redirigirá,
+      // pero forzamos por si acaso.
       navigate('/dashboard'); 
-
     } catch (err) {
-      // 4. Manejar errores comunes de registro
-      console.error(err.code);
       if (err.code === 'auth/email-already-in-use') {
-        setError('Este email ya está registrado.');
+        setError('Este email ya está en uso.');
       } else if (err.code === 'auth/weak-password') {
-        setError('La contraseña es muy débil. Debe tener al menos 6 caracteres.');
+        setError('La contraseña debe tener al menos 6 caracteres.');
       } else {
-        setError('Error al crear la cuenta. Inténtalo de nuevo.');
+        setError('Error al registrar. (' + err.code + ')');
       }
     }
   };
 
+  // Tu CSS global ('body') ya le da el fondo oscuro
+  // Podemos usar clases genéricas que puedes estilizar luego
   return (
-    <div>
-      <h2>Crear Cuenta</h2>
-      <form onSubmit={handleRegister}>
-        <input 
-          type="email" 
-          placeholder="Email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          required 
-        />
-        <input 
-          type="password" 
-          placeholder="Contraseña (mín. 6 caracteres)" 
-          value={password} 
-          onChange={(e) => setPassword(e.target.value)} 
-          required 
-        />
-        <button type="submit">Registrarse</button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="auth-container">
+      <div className="auth-card">
+        <h2>Crear Cuenta en GameVault</h2>
+        <form onSubmit={handleRegister} className="auth-form">
+          <label>Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="auth-input" // Usa clases de tu CSS si las tienes
+          />
+          <label>Contraseña</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="auth-input"
+          />
+          <button type="submit" className="add-game-btn">Registrarse</button>
+        </form>
+        {error && <p className="auth-error">{error}</p>}
+        <p className="auth-link">
+          ¿Ya tienes cuenta? <Link to="/login">Inicia Sesión</Link>
+        </p>
+      </div>
     </div>
   );
 };

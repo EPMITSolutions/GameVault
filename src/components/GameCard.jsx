@@ -1,102 +1,220 @@
-import React from 'react';
-import styled from 'styled-components';
+// En: src/components/GameCard.jsx
 
-// --- Estilos ---
+import React, { useState } from 'react';
+import { db } from '../firebase.js';
+import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
+// 👇 1. IMPORTAMOS useAuth (la "otra manera")
+import { useAuth } from '../context/AuthContext'; 
 
-const Card = styled.div`
-  background-color: #2a2a3e;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid #3a3a50;
-  display: flex;
-  flex-direction: column;
-`;
+// --- Funciones auxiliares ---
+function capitalize(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+const STATUS_OPTIONS = ['completado', 'jugando', 'pendiente', 'abandonado'];
+// Tu lista de plataformas (ya no tiene el 'PC' duplicado)
+const PLATFORM_OPTIONS = ['SteamDeck','PC', 'PlayStation 5', 'PlayStation 4', 'PlayStation 3', 'PlayStation 2', 'PlayStation 1', 'Nintendo Switch', '3DS', 'DS', 'GameBoy Advance', 'GameBoy Color'];
 
-const CardImage = styled.img`
-  width: 100%;
-  height: 160px;
-  object-fit: cover; // Asegura que la imagen cubra el espacio
-`;
+// --- Componente ---
 
-const CardContent = styled.div`
-  padding: 16px;
-`;
-
-const CardTitle = styled.h4`
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  margin: 0 0 4px 0;
-`;
-
-const CardSub = styled.p`
-  font-size: 14px;
-  color: #a9a9d1;
-  margin: 0 0 12px 0;
-`;
-
-const InfoRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  color: #ffffff;
-  margin-bottom: 16px;
-
-  span {
-    color: #a9a9d1;
-    font-weight: 500;
-  }
-`;
-
-const CardFooter = styled.div`
-  display: flex;
-  gap: 8px;
-  padding: 16px;
-  border-top: 1px solid #3a3a50;
-`;
-
-const IconButton = styled.button`
-  background-color: #3a3a50;
-  color: #a9a9d1;
-  border: none;
-  border-radius: 6px;
-  padding: 8px;
-  cursor: pointer;
-  flex: 1; // Para que ocupen todo el espacio
-  font-weight: 600;
-
-  &:hover {
-    background-color: #6c5ce7;
-    color: #ffffff;
-  }
-`;
-
-// --- El Componente ---
-
+// 👇 2. ELIMINAMOS 'userId' de los props
 const GameCard = ({ game }) => {
-  return (
-    <Card>
-      {/* Asumo que guardarás la URL de la imagen en 'coverImage' */}
-      <CardImage src={game.coverImage || 'https://via.placeholder.com/300x160'} alt={game.title} />
-      
-      <CardContent>
-        <CardTitle>{game.title}</CardTitle>
-        <CardSub>{game.genre}</CardSub> {/* Asumo que tienes 'genre' */}
-        
-        <InfoRow>
-          <span>⭐ {game.rating || 'N/A'}</span>
-          <span>🎮 {game.platform}</span> {/* Asumo que tienes 'platform' */}
-          <span>🕒 {game.hours || 0} h</span>
-        </InfoRow>
-      </CardContent>
+  
+  // 👇 3. LLAMAMOS a useAuth para obtener el usuario DIRECTAMENTE
+  const { currentUser } = useAuth();
+  
+  const [isFlipped, setIsFlipped] = useState(false);
+  
+  // Hacemos el estado de edición "seguro" por si faltan datos
+ const [editedGame, setEditedGame] = useState({
+  name: game.name || 'Sin Título',
+  platforms: Array.isArray(game.platforms) ? game.platforms.join(', ') : (game.platforms || 'Sin Plataforma'),
+  status: game.status || 'pendiente',
+  userRating: game.userRating || 0,
+  ...game,
+});
 
-      <CardFooter>
-        <IconButton>Editar</IconButton>
-        <IconButton>Ver</IconButton>
-        <IconButton>Borrar</IconButton>
-      </CardFooter>
-    </Card>
+
+  // 👇 4. Extraemos los datos de forma SEGURA
+  // (Esto arregla el error 'toLowerCase' que impedía que se vieran las imágenes)
+  const id = game.id;
+  const title = game.name || 'Sin Título';
+  const imageUrl = game.background_image;
+  const status = game.status || ''; // <-- Arreglo clave
+  const platform = game.platforms || 'Sin Plataforma';
+  const rating = game.userRating || game.rating || 0;
+
+  const getRatingColorClass = (score) => {
+    if (score >= 9) return 'rating-color-green';
+    if (score >= 7) return 'rating-color-blue';
+    if (score >= 6) return 'rating-color-yellow';
+    if (score >= 5) return 'rating-color-orange';
+    return 'rating-color-red';
+  };
+
+  const handleFlip = () => {
+    setIsFlipped(!isFlipped);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setEditedGame(prev => ({ ...prev, [name]: value }));
+  };
+
+  // 👇 5. ARREGLO en handleSave y handleDelete
+  const handleSave = async () => {
+  const userId = currentUser?.uid; 
+  if (!userId) {
+    alert("Error: No se ha detectado el usuario.");
+    return;
+  }
+
+  console.log("🧩 handleSave iniciado");
+  console.log("➡️ userId:", userId);
+  console.log("➡️ id:", id);
+  console.log("➡️ editedGame:", editedGame);
+
+  try {
+    const gameRef = doc(db, 'usuarios', userId, 'juegos', String(id));
+
+    const dataToSave = {
+      name: String(editedGame.name || ''),
+      platforms: Array.isArray(editedGame.platforms)
+        ? editedGame.platforms.join(', ')
+        : String(editedGame.platforms || ''),
+      status: String(editedGame.status || 'pendiente'),
+      userRating: Number(editedGame.userRating) || 0,
+    };
+
+    console.log("🧠 Guardando datos validados:", dataToSave);
+
+    await updateDoc(gameRef, dataToSave);
+    setIsFlipped(false);
+  } catch (error) {
+    console.error("❌ Error al guardar el juego:", error);
+    alert("Error al guardar los cambios. Revisa la consola.");
+  }
+};
+
+  const handleDelete = async () => {
+    const userId = currentUser?.uid; // Usamos el usuario del Contexto
+
+    if (!userId) {
+      alert("Error: No se ha detectado el usuario.");
+      return;
+    }
+    if (window.confirm("¿Estás seguro de que quieres eliminar este juego?")) {
+      try {
+        const gameRef = doc(db, 'usuarios', userId, 'juegos', id);
+        await deleteDoc(gameRef);
+      } catch (error) {
+        console.error("Error al eliminar el juego: ", error);
+        alert("Error al eliminar el juego.");
+      }
+    }
+  };
+
+  // --- RENDERIZADO (COMPLETO Y ARREGLADO) ---
+  return (
+    <div className={`game-card ${isFlipped ? 'flipped' : ''}`} onClick={handleFlip}>
+      <div className="game-card-inner">
+        
+        {/* --- CARA FRONTAL --- */}
+        <div className="game-card-front">
+          <div className="card-image-wrapper">
+            <img src={imageUrl || 'https://via.placeholder.com/300x160'} alt={title} className="card-image" />
+            
+            {status && (
+              <span className={`game-status-badge status-${status.toLowerCase()}`}>
+                {capitalize(status)}
+              </span>
+            )}
+
+            <div className={`game-rating-circle ${getRatingColorClass(rating)}`}>
+              {Number(rating).toFixed(1)}
+            </div>
+          </div>
+          <div className="game-info-front">
+            <h3>{title}</h3>
+            <p className="game-platform">{platform}</p>
+          </div>
+        </div>
+
+        {/* --- CARA TRASERA (EDICIÓN) --- */}
+        <div className="game-card-back">
+          <h4>Editar Juego</h4>
+          <label>
+            Título:
+            <input 
+              type="text" 
+              name="name"
+              value={editedGame.name} 
+              onChange={handleChange} 
+              className="edit-field"
+              onClick={e => e.stopPropagation()}
+            />
+          </label>
+          <label>
+            Plataforma:
+            <select 
+              name="platforms"
+              value={editedGame.platforms} 
+              onChange={handleChange} 
+              className="edit-select"
+              onClick={e => e.stopPropagation()}
+            >
+              {PLATFORM_OPTIONS.map(opt => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Estado:
+            <select 
+              name="status"
+              value={editedGame.status} 
+              onChange={handleChange} 
+              className="edit-select"
+              onClick={e => e.stopPropagation()}
+            >
+              {/* 👇 6. ARREGLO DEL TYPO (era </miste>) */}
+              {STATUS_OPTIONS.map(opt => (
+                <option key={opt} value={opt}>{capitalize(opt)}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Nota:
+            <input 
+              type="number" 
+              name="userRating"
+              value={editedGame.userRating || ''} 
+              onChange={handleChange} 
+              min="0" 
+              max="10" 
+              step="0.1" 
+              className="edit-field"
+              onClick={e => e.stopPropagation()}
+            />
+          </label>
+          <div className="action-buttons">
+            <button 
+              onClick={e => { e.stopPropagation(); handleSave(); }} 
+              className="save-btn"
+            >
+              Guardar
+            </button>
+            
+            <button 
+              onClick={e => { e.stopPropagation(); handleDelete(); }} 
+              className="delete-btn"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

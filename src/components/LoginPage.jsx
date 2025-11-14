@@ -1,9 +1,7 @@
-// src/components/LoginPage.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { auth } from '../../src/firebase.js'; // Tu config de Firebase
-import { signInWithEmailAndPassword } from 'firebase/auth';
-// Asumo que ya no necesitas 'useAuth' aquí si GuestRoute te protege
+import { useNavigate, Link } from 'react-router-dom';
+import { auth } from '../firebase.js'; // <-- Ruta corregida
+import { signInWithEmailAndPassword } from 'firebase/auth'; // <-- Función correcta
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -13,44 +11,43 @@ const LoginPage = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(null); // Limpiar errores previos
-
+    setError(null);
     try {
-      // 1. Intentar iniciar sesión con Firebase
       await signInWithEmailAndPassword(auth, email, password);
-      
-      // 2. ¡Éxito! Firebase Auth notificará al AuthContext.
-      // GuestRoute se encargará de redirigir, pero podemos forzarlo.
-      navigate('/dashboard'); // Redirigir al dashboard
-
+      navigate('/dashboard');
     } catch (err) {
-      // 3. Manejar error
-      console.error(err);
-      setError('Error al iniciar sesión. Verifica tus credenciales.');
+      setError('Email o contraseña incorrectos.');
     }
   };
 
   return (
-    <div>
-      <h2>Iniciar Sesión</h2>
-      <form onSubmit={handleLogin}>
-        <input 
-          type="email" 
-          placeholder="Email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          required 
-        />
-        <input 
-          type="password" 
-          placeholder="Contraseña" 
-          value={password} 
-          onChange={(e) => setPassword(e.target.value)} 
-          required 
-        />
-        <button type="submit">Entrar</button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="auth-container">
+      <div className="auth-card">
+        <h2>Iniciar Sesión en GameVault</h2>
+        <form onSubmit={handleLogin} className="auth-form">
+          <label>Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="auth-input"
+          />
+          <label>Contraseña</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="auth-input"
+          />
+          <button type="submit" className="add-game-btn">Entrar</button>
+        </form>
+        {error && <p className="auth-error">{error}</p>}
+        <p className="auth-link">
+          ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
+        </p>
+      </div>
     </div>
   );
 };

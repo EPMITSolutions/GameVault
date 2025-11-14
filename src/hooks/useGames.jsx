@@ -1,6 +1,7 @@
+// En: src/hooks/useGames.jsx
 import { useState, useEffect } from 'react';
-import { db } from '../../src/firebase'; // Asegúrate que la ruta sea correcta
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '../firebase.js'; 
+import { collection, query, onSnapshot } from 'firebase/firestore'; // No necesitamos 'where'
 
 export const useGames = (userId) => {
   const [games, setGames] = useState([]);
@@ -8,45 +9,39 @@ export const useGames = (userId) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Si no hay userId, no hagas nada (ej. el usuario está deslogueado)
     if (!userId) {
       setLoading(false);
-      setGames([]); // Limpiamos los juegos si el usuario cierra sesión
+      setGames([]);
       return;
     }
 
     setLoading(true);
 
     try {
-      // 1. Definir la referencia a la colección
-      const gamesCollection = collection(db, 'games');
+      // 1. 👇 ¡AQUÍ ESTÁ EL CAMBIO!
+      // Construimos la ruta a la sub-colección: 'usuarios/{userId}/juegos'
+      const gamesCollection = collection(db, 'usuarios', userId, 'juegos');
       
       // 2. Crear la consulta (query)
-      const q = query(
-        gamesCollection,
-        where('userId', '==', userId)
-        // Puedes añadir más, como: orderBy('rating', 'desc')
-      );
+      // 👇 ¡YA NO NECESITAMOS EL 'WHERE'!
+      // El path '.../usuarios/{userId}/...' ya filtra por usuario.
+      const q = query(gamesCollection);
 
-      // 3. Suscribirse a los cambios en tiempo real con onSnapshot
+      // 3. Suscribirse a los cambios
       const unsubscribe = onSnapshot(q, (querySnapshot) => {
         const gamesData = [];
         querySnapshot.forEach((doc) => {
-          // doc.data() son los datos, doc.id es el ID del documento
           gamesData.push({ id: doc.id, ...doc.data() });
         });
         setGames(gamesData);
         setLoading(false);
       }, 
-      // Manejo de errores de onSnapshot
       (err) => {
         console.error("Error al obtener juegos: ", err);
-        setError(err);
+        setError(err); // <-- Aquí es donde probablemente veas el error de permisos
         setLoading(false);
       });
 
-      // 4. La función de limpieza que se ejecuta al desmontar el componente
-      // Esto cancela la suscripción de onSnapshot para evitar fugas de memoria
       return () => unsubscribe();
 
     } catch (err) {
@@ -55,8 +50,7 @@ export const useGames = (userId) => {
       setLoading(false);
     }
     
-  }, [userId]); // Este hook se re-ejecutará si el 'userId' cambia
+  }, [userId]); 
 
-  // 5. Devolver el estado
   return { games, loading, error };
 };

@@ -3,7 +3,7 @@
   --bg-main: #1A1032;       
   --bg-sidebar: #21143A;    
   --bg-card: #2A1A4C;       
-  --bg-nav-active: #3E2A6D;  
+  --bg-nav-active: rgb(62, 42, 109);  
   --bg-tab-active: #33215A;
   --accent-pink: #E91E63;    
   --accent-purple: #9C27B0; 
@@ -45,7 +45,7 @@ body {
 /* ===== BARRA LATERAL ===== */
 .sidebar {
   width: 260px;
-  background-color: var(--bg-sidebar);
+  background-color: #2A1A4C;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -76,7 +76,7 @@ body {
 .nav-item svg { width: 20px; height: 20px; }
 .nav-item:hover { background-color: var(--bg-card); color: var(--text-primary); }
 .nav-item.active {
-  background-color: var(--bg-nav-active);
+  background: linear-gradient(90deg, #e91e6300 0%, var(--accent-purple) 100%);
   color: var(--text-primary);
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
@@ -136,7 +136,7 @@ body {
 .main-header h2 { margin: 0; font-size: 2rem; font-weight: 700; }
 .main-header p { margin: 4px 0 0; color: var(--text-secondary); font-size: 1rem; }
 .add-game-btn {
-  background: linear-gradient(90deg, var(--accent-pink) 0%, var(--accent-purple) 100%);
+      background: linear-gradient(90deg, #e91e6300 0%, var(--accent-purple) 100%);
   border: none;
   color: white;
   padding: 12px 20px;
@@ -144,29 +144,40 @@ body {
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+  
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .add-game-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
 }
 
 /* --- Barra de Estadísticas --- */
 .stats-bar {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 20px;
-  margin-bottom: 24px;
+  
+       display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 21px;
+        background-color: var(--bg-card);
+    border-radius: 1rem;
+    /* border: 1px solid #ffffff30; */
+    width: 80%;
+    padding: 2rem;
+    border: 1px solid var(--border-color);
 }
 .stat-card {
-  background-color: var(--bg-card);
-  padding: 24px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  border: 1px solid var(--border-color);
+    
+    backdrop-filter: blur(var(--blur-intensity));
+    -webkit-backdrop-filter: blur(var(--blur-intensity));
+    border: 1px solid rgba(var(--border-color-rgb), 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-radius: 12px;
+    display: flex
+;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #ffffff21;
 }
 .stat-icon {
   width: 48px;
@@ -202,7 +213,7 @@ body {
   box-shadow: 0 0 10px rgba(233, 30, 99, 0.3);
 }
 .search-bar button {
-  background: linear-gradient(90deg, var(--accent-pink) 0%, var(--accent-purple) 100%);
+  background: linear-gradient(90deg, #e91e6300 0%, var(--accent-purple) 100%);
   border: none;
   color: white;
   padding: 12px 20px;
@@ -288,7 +299,7 @@ body {
 }
 .tab-item:hover { color: var(--text-primary); }
 .tab-item.active {
-  background-color: var(--bg-tab-active);
+  background: linear-gradient(90deg, #e91e6300 0%, var(--accent-purple) 100%);
   color: var(--text-primary);
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 }
@@ -296,8 +307,8 @@ body {
 /* --- Cuadrícula de Juegos --- */
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 35px;
 }
 .empty-list-message {
   color: var(--text-secondary);
@@ -306,15 +317,57 @@ body {
   grid-column: 1 / -1;
   margin-top: 30px;
 }
+
+
+
 .game-card {
-  background-color: var(--bg-card);
-  border-radius: 12px;
+  width: 240px;
+  height: 360px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0px 0px rgba(255, 255, 255, 0);
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
-  min-height: 10rem;
 }
+
+.game-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.8),
+    transparent
+  );
+}
+
+.game-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.8),
+    transparent,
+    rgba(255, 255, 255, 0.3)
+  );
+}
+
+
 .game-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 20px rgba(0,0,0,0.4);
@@ -535,4 +588,401 @@ body {
 .icon-btn.active[title="Abandonado"] {
   background-color: var(--status-abandoned);
   border-color: var(--status-abandoned);
+}
+
+/* --- ESTILOS PARA EL EFECTO BLUR --- */
+
+/* Variables para controlar el blur y la opacidad */
+:root {
+  --blur-intensity: 10px; /* Intensidad del desenfoque */
+  --card-bg-opacity: 0.2; /* Opacidad del color de fondo de las tarjetas */
+}
+
+/* Aplicar el efecto a las StatsCards */
+.stat-card {
+  /* Asegúrate de que tenga un color de fondo RGBA para que la transparencia funcione */
+  background: linear-gradient(90deg, #e91e6300 0%, var(--accent-purple) 100%);
+  
+  /* Esto es lo que crea el efecto de vidrio esmerilado */
+  backdrop-filter: blur(var(--blur-intensity));
+  -webkit-backdrop-filter: blur(var(--blur-intensity)); /* Para compatibilidad con Safari */
+  
+  /* Asegura que haya un borde para definir mejor la forma */
+  border: 1px solid rgba(var(--border-color-rgb), 0.4); 
+
+  /* Opcional: Un poco de sombra para dar más profundidad */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+
+  /* El resto de tus estilos para .stat-card deben estar aquí (padding, border-radius, etc.) */
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  /* ...otros estilos existentes... */
+}
+
+/* Aplicar el efecto a las GameCard */
+.game-card {
+  /* Color de fondo semitransparente */
+  background-color: rgba(var(--bg-card-rgb), var(--card-bg-opacity));
+  
+  /* El efecto de desenfoque */
+  backdrop-filter: blur(var(--blur-intensity));
+  -webkit-backdrop-filter: blur(var(--blur-intensity)); /* Para Safari */
+  
+  /* Borde para definir la forma */
+  border: 1px solid rgba(var(--border-color-rgb), 0.4);
+  
+  /* Sombra para profundidad */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+
+  /* El resto de tus estilos para .game-card deben estar aquí */
+  border-radius: 12px;
+  overflow: hidden; /* Para que los bordes redondeados se vean bien */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  /* ...otros estilos existentes... */
+}
+
+/* También puedes aplicar un ligero blur a la barra lateral si quieres una apariencia consistente */
+.sidebar {
+  background-color: #2A1A4C; /* Un poco más opaco que las tarjetas */
+  backdrop-filter: blur(var(--blur-intensity));
+  -webkit-backdrop-filter: blur(var(--blur-intensity));
+  border-right: 1px solid rgba(var(--border-color-rgb), 0.4);
+  /* ...otros estilos existentes... */
+}
+
+
+
+
+.sidebar {
+
+  background: #2A1A4C;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    border-radius: 0px 20px 20px 0px;
+    /*border: 1px solid rgba(255, 255, 255, 0.3);*/
+    box-shadow: 0 8px 32px rgb(0 0 0 / 39%), inset 0 1px 0 rgb(255 255 255 / 0%), inset 0 -1px 0 rgb(255 255 255 / 0%), inset 0 0 10px 5px rgb(255 255 255 / 0%);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.8),
+    transparent
+  );
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.8),
+    transparent,
+    rgba(255, 255, 255, 0.3)
+  );
+}
+
+
+
+/* --- IMPORTANTE: Actualizar variables de color si no están en RGB --- */
+/* Si tus variables --bg-card y --border-color son HEX o HSL,
+   necesitas convertirlas a RGB para que rgba() funcione.
+   Si ya son RGB (ej. "10, 20, 30"), no hace falta.
+   Si no las tienes como RGB, añádelas a :root {}:
+*/
+:root {
+  /* Ejemplo si --bg-card es #1a1a2e */
+  --bg-card-rgb: 26, 26, 46; /* Convertir tu --bg-card a RGB */
+
+  /* Ejemplo si --border-color es #3a3a4f */
+  --border-color-rgb: 58, 58, 79; /* Convertir tu --border-color a RGB */
+
+  /* Ejemplo si --bg-sidebar es #1a1a2e (probablemente igual que card) */
+  --bg-sidebar-rgb: 26, 26, 46; /* Convertir tu --bg-sidebar a RGB */
+
+  /* Puedes buscar conversores HEX a RGB online si lo necesitas */
+}
+
+/* --- Estilos para la Tarjeta Giratoria y el Círculo de Nota --- */
+
+.game-card {
+  perspective: 1000px; /* Para el efecto 3D de giro */
+  position: relative; /* Importante para posicionar el frente y la espalda */
+  height: 380px; /* Altura fija para que el giro se vea bien */
+  cursor: pointer; /* Indica que la tarjeta es interactiva */
+  /* Mantén tus estilos de backdrop-filter, background, border, etc. */
+  border-radius: 12px;
+  overflow: hidden; 
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  background-color: rgba(var(--bg-card-rgb), var(--card-bg-opacity));
+  backdrop-filter: blur(var(--blur-intensity));
+  -webkit-backdrop-filter: blur(var(--blur-intensity));
+   width: 290px;
+  height: 450px;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(38px);
+  -webkit-backdrop-filter: blur(38px);
+  border-radius: 20px;
+  
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 60px 30px rgba(255, 255, 255, 3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Contenedor del giro */
+.game-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.8s; /* Duración de la animación de giro */
+  transform-style: preserve-3d; /* Hace que el giro sea 3D */
+}
+
+/* Cuando la tarjeta "está girada" */
+.game-card.flipped .game-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* Estilos comunes para el frente y la espalda */
+.game-card-front, .game-card-back {
+  position: absolute;
+  width: 100%;
+  height: 98%;
+  -webkit-backface-visibility: hidden; /* Oculta la cara trasera durante el giro */
+  backface-visibility: hidden;
+  border-radius: 12px;
+  /* El backdrop-filter ya se aplica en .game-card, así que estas caras pueden ser más opacas */
+  background-color: #2A1A4C; /* Un poco más opaco para el contenido */
+  box-sizing: border-box; /* Para que el padding no desborde */
+}
+
+/* Estilos de la cara frontal */
+.game-card-front {
+  
+  color: var(--text-primary);
+  padding-bottom: 15px; /* Espacio para que el texto no se pegue al borde */
+}
+
+.game-card-front .card-image-wrapper {
+  width: 100%;
+  height: 78%;/* La imagen ocupa el 60% de la altura de la tarjeta */
+  overflow: hidden;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  position: relative; /* Para posicionar el badge de estado y el círculo de nota */
+}
+
+.game-card-front .card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Ajusta la imagen sin distorsionarla */
+  display: block;
+}
+
+.game-card-front .game-status-badge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: white;
+  z-index: 10; /* Para que esté por encima de la imagen */
+}
+
+/* Colores para el badge de estado */
+.game-status-badge.status-completado { background-color: var(--accent-green); }
+.game-status-badge.status-jugando { background-color: var(--accent-blue); }
+.game-status-badge.status-pendiente { background-color: var(--accent-orange); }
+.game-status-badge.status-abandonado { background-color: var(--accent-red); }
+
+
+.game-card-front .game-info-front {
+  padding: 15px;
+  text-align: left;
+  flex-grow: 1; /* Ocupa el espacio restante */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* Espacio entre el título y la plataforma */
+}
+
+.game-card-front h3 {
+  font-size: 1.1rem;
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.game-card-front .game-platform {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: auto; /* Empuja la plataforma hacia abajo */
+}
+
+/* Círculo de la Nota (con colores dinámicos) */
+.game-rating-circle {
+  position: absolute;
+  bottom: 15px; /* Ajusta la posición sobre la imagen */
+  right: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: white;
+  z-index: 10;
+  border: 3px solid rgba(255, 255, 255, 0.4); /* Borde sutil */
+}
+
+/* Colores de la nota */
+.rating-color-green { background-color: var(--accent-green); }   /* 9-10 */
+.rating-color-blue { background-color: var(--accent-blue); }     /* 7-8.9 */
+.rating-color-yellow { background-color: var(--accent-yellow); } /* 6-6.9 */
+.rating-color-orange { background-color: var(--accent-orange); } /* 5-5.9 */
+.rating-color-red { background-color: var(--accent-red); }       /* 0-4.9 */
+
+
+/* Estilos de la cara trasera */
+.game-card-back {
+  transform: rotateY(180deg); /* La cara trasera empieza girada */
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  text-align: left;
+  height: 439px;
+}
+
+.game-card-back h4 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+}
+
+.game-card-back .edit-field {
+  width: 100%;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  background-color: var(--bg-input); /* Color de fondo para inputs */
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  box-sizing: border-box; /* Para que el padding no desborde */
+}
+
+.game-card-back .edit-field:focus {
+  outline: none;
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 8px rgba(233, 30, 99, 0.3);
+}
+
+.game-card-back .edit-select {
+  width: 100%;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  box-sizing: border-box;
+  -webkit-appearance: none; /* Elimina estilos por defecto en Safari */
+  -moz-appearance: none;    /* Elimina estilos por defecto en Firefox */
+  appearance: none;         /* Elimina estilos por defecto */
+  background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23cccccc%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13%205.1L146.2%20227.3%2018.8%2074.5c-4.7-4.7-12.2-4.7-16.9%200-4.7%204.7-4.7%2012.2%200%2016.9l121.2%20121.3c4.7%204.7%2012.2%204.7%2016.9%200l121.2-121.3c4.7-4.7%204.7-12.1%200-16.9-4.7-4.7-12.2-4.7-16.9%200z%22%2F%3E%3C%2Fsvg%3E'); /* Icono de flecha SVG */
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 10px; /* Tamaño del icono de flecha */
+}
+
+.game-card-back .action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.game-card-back .save-btn,
+.game-card-back .cancel-btn,
+.game-card-back .delete-btn {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.game-card-back .save-btn {
+  background-color: var(--accent-green);
+  color: white;
+}
+.game-card-back .save-btn:hover {
+  background-color: var(--accent-green-dark);
+}
+
+.game-card-back .cancel-btn {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+.game-card-back .cancel-btn:hover {
+  background-color: var(--bg-card);
+}
+
+/* Botón de borrar (puedes darle un estilo de "danger") */
+.game-card-back .delete-btn {
+  background-color: var(--accent-red);
+  color: white;
+}
+.game-card-back .delete-btn:hover {
+  background-color: var(--accent-red-dark);
+}
+
+
+/* --- Nuevas Variables de Color (si no las tienes) --- */
+:root {
+  --accent-green: #4CAF50; /* Verde */
+  --accent-green-dark: #388E3C;
+  --accent-blue: #2196F3;  /* Azul */
+  --accent-orange: #FF9800; /* Naranja */
+  --accent-red: #F44336;   /* Rojo */
+  --accent-red-dark: #D32F2F;
+  --accent-yellow: #FFEB3B; /* Amarillo */
+
+  --bg-input: #3a3a4f; /* Fondo para inputs, similar a tu border-color */
+  --bg-card-rgb: 26, 26, 46; /* Asegúrate de que esto coincide con tu --bg-card */
+  --bg-sidebar-rgb: 26, 26, 46;
+  --border-color-rgb: 58, 58, 79;
 }

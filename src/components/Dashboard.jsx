@@ -1,70 +1,61 @@
-import React, { useState, useMemo } from 'react';
-import { useAuth } from '../context/AuthContext'; // 1. Importar hook de Auth
-import { useGames } from '../hooks/useGames';      // 2. Importar hook de Games
+// En: src/components/Dashboard.jsx (o src/pages/Dashboard.jsx)
 
-// Asumo que tienes estos componentes, ajústalos a tu proyecto
-import StatsCards from "./StatsCards";
-import GameGrid from "./GameGrid";
-import FilterTabs from "./FilterTabs";
+import React, { useState, useMemo } from 'react';
+import { useAuth } from '../context/AuthContext'; 
+import { useGames } from '../hooks/useGames';      
+import './Dashboard.css'; // ¡Importante!
+import StatsCards from './StatsCards'; 
+import GameGrid from './GameGrid';
+import FilterTabs from './FilterTabs';
 import SearchBar from './SearchBar';
-import Loader from './Loader'; // Un componente simple de carga
+import Loader from './Loader';
 
 const Dashboard = () => {
-  // 1. Obtener el usuario actual del Contexto
+  // --- 1. LÓGICA Y ESTADO ---
   const { currentUser } = useAuth();
-  
-  // 2. Obtener los juegos del usuario con el hook (pasando el ID)
-  // Los datos se cargarán y actualizarán automáticamente
+  // Esta línea ahora es segura gracias al arreglo en AuthContext
   const { games, loading, error } = useGames(currentUser?.uid);
 
-  // 3. Estados locales para los filtros (controlados en el cliente)
-  const [statusFilter, setStatusFilter] = useState('Todos'); // 'Todos', 'Completado', 'Jugando', etc.
+  const [statusFilter, setStatusFilter] = useState('Todos');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // 4. Calcular estadísticas (derivadas) con useMemo
-  // Esto solo se recalcula si el array 'games' cambia
+  // --- 2. LÓGICA DE ESTADÍSTICAS (Corregida) ---
   const stats = useMemo(() => {
     const total = games.length;
-    const completed = games.filter(g => g.status === 'Completado').length;
-    
-    // Usar (g.hours || 0) para evitar errores si 'hours' es undefined
-    const totalHours = games.reduce((acc, g) => acc + (Number(g.hours) || 0), 0);
-    
+    const completed = games.filter(g => g.status === 'completado').length;
+    const totalHours = games.reduce((acc, g) => acc + (Number(g.playtime) || 0), 0);
     const ratedGames = games.filter(g => g.rating > 0);
     const avgRating = ratedGames.length
       ? (ratedGames.reduce((acc, g) => acc + (g.rating || 0), 0) / ratedGames.length).toFixed(1)
       : 0;
-
     return { total, completed, totalHours, avgRating };
   }, [games]);
 
-  // 5. Aplicar filtros (derivados) con useMemo
-  // Esta es la lista que realmente se renderizará
+  // --- 3. LÓGICA DE FILTRADO (Corregida) ---
   const filteredGames = useMemo(() => {
     return games.filter(game => {
-      const matchesStatus = (statusFilter === 'Todos') || (game.status === statusFilter);
-      const matchesSearch = game.title.toLowerCase().includes(searchTerm.toLowerCase());
+      const status = (game.status || '').toLowerCase();
+      const filter = statusFilter.toLowerCase();
+      const matchesStatus = (filter === 'todos') || (status === filter);
+      const matchesSearch = (game.name || '').toLowerCase().includes(searchTerm.toLowerCase());
       return matchesStatus && matchesSearch;
     });
-  }, [games, statusFilter, searchTerm]); // Recalcula si cambia cualquiera de estos
+  }, [games, statusFilter, searchTerm]);
 
-  // --- Renderizado ---
+  // --- 4. RENDERIZADO ---
+  if (loading) return <Loader />;
+  if (error) return <p>Error al cargar juegos: {error.message}</p>;
 
-  if (loading) {
-    return <Loader />; // Muestra un spinner mientras carga el auth o los juegos
-  }
-
-  if (error) {
-    return <p>Error al cargar los juegos. Inténtalo de nuevo más tarde.</p>;
-  }
-
+  // --- 5. JSX (Usando tu Dashboard.css) ---
   return (
-    <div className="dashboard-container">
-      {/* Componentes de UI:
-        - StatsCards recibe los 'stats' calculados.
-        - FilterTabs/SearchBar actualizan los estados 'statusFilter' y 'searchTerm'.
-        - GameGrid recibe los 'filteredGames' para mostrar.
-      */}
+    <>
+      <div className="main-header">
+        <div>
+          <h2>Mi Colección</h2>
+          <p>Gestiona tus videojuegos favoritos</p>
+        </div>
+        <button className="add-game-btn">+ Agregar Juego</button>
+      </div>
       
       <StatsCards 
         totalGames={stats.total}
@@ -73,13 +64,18 @@ const Dashboard = () => {
         avgRating={stats.avgRating}
       />
       
-      <div className="filters-container">
+      <div className="search-section">
         <SearchBar value={searchTerm} onChange={setSearchTerm} />
-        <FilterTabs currentFilter={statusFilter} onChangeFilter={setStatusFilter} />
       </div>
 
+      <FilterTabs 
+        currentFilter={statusFilter} 
+        onChangeFilter={setStatusFilter} 
+      />
+
+      {/* 👇 ¡ARREGLO! Ya no necesitamos pasar 'userId' */}
       <GameGrid games={filteredGames} />
-    </div>
+    </>
   );
 };
 
